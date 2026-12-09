@@ -224,14 +224,43 @@ typora-obsidian-callouts update
 如果之前从 Release 的 `.tgz` 安装，重新执行对应的 npm 安装命令获取新工具，
 再执行 `typora-obsidian-callouts update`。
 
-已有上游框架会复用，本项目模块和样式会更新。Typora 更新导致加载入口丢失时：
+已有上游框架会复用，本项目模块和样式会更新。
+
+### Typora 更新后插件失效怎么办
+
+Typora 更新可能覆盖程序文件，导致插件加载入口或 `plugin` 目录丢失。
+如果更新后 Callout 或 Obsidian 图片突然不再渲染，按以下步骤恢复：
+
+1. 保存笔记，完全退出 Typora。
+2. 在当前普通用户的终端中执行修复命令，恢复加载入口和模块文件：
 
 ```sh
 typora-obsidian-callouts repair
 ```
 
-如果 `plugin` 目录也被删除，请重新运行 `typora-obsidian-callouts install`。
-更新或修复完成后重启 Typora。
+3. 重新打开 Typora，检查已有的 Callout 或图片嵌入。
+
+如果仍未生效，再次退出 Typora，更新安装工具并重新应用插件、样式和设置：
+
+```sh
+npm install -g @ling0727-ai/typora-obsidian-callouts@latest
+typora-obsidian-callouts update
+```
+
+完成后重新打开 Typora。仅更新 npm 包不会修复 Typora 内的插件文件，需执行第二条命令。
+如果原来从 Release 的 `.tgz` 安装，先获取最新 Release 安装包，再执行相同的 `update` 命令。
+
+如果 Typora 的安装目录发生变化，请指定当前路径：
+
+```sh
+typora-obsidian-callouts repair --typora-path "D:/Apps/Typora"
+```
+
+执行 `update` 时，如原安装使用过 `--theme-dir`、`--user-config-dir` 或 `--dark-theme`，
+请继续传入相同选项。Windows 写入程序文件时可能请求管理员授权；Linux 仅该步骤使用 `sudo`。
+macOS 若因更新丢失兼容的 WKWebView 桥接，需先恢复桥接。
+如果安装器提示不支持新的程序结构，请保留报错信息，并携带 Typora 版本号提交
+[GitHub issue](https://github.com/Ling0727-ai/typora-obsidian-callouts/issues)。
 
 ## 卸载样式
 
@@ -254,6 +283,7 @@ npm uninstall -g @ling0727-ai/typora-obsidian-callouts
 | npm 要求 GitHub 认证，或找不到包 | 若先前配置过 GitHub Packages 作用域映射，执行 `npm config delete @ling0727-ai:registry`，再重新安装 |
 | 找不到 `typora-obsidian-callouts` 命令 | 重新打开终端，确认 npm 全局可执行文件目录已加入 `PATH` |
 | npm 更新成功，但 Typora 仍使用旧插件 | 退出 Typora，执行 `typora-obsidian-callouts update`，再重新打开 Typora |
+| Typora 更新后插件失效 | 退出 Typora，执行 `typora-obsidian-callouts repair`；仍未恢复时按[完整恢复步骤](#typora-更新后插件失效怎么办)处理 |
 | 安装器找不到 Typora | 使用 `--typora-path` 指定安装目录，示例见上文 |
 | 主题列表里没有 Obsidian | 继续使用原主题；本项目通过用户 CSS 和插件模块加载 |
 

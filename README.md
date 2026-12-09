@@ -225,14 +225,47 @@ If you installed from a Release tarball, rerun its npm installation command to f
 tool, then run `typora-obsidian-callouts update`.
 
 Existing framework files are reused while this project's modules and styles are updated.
-If a Typora update removes the injected loader:
+
+### Restore the plugin after a Typora update
+
+A Typora update can replace application files and remove the plugin loader or `plugin`
+directory. If callouts or Obsidian images stop rendering immediately after an update:
+
+1. Save your notes and fully quit Typora.
+2. Run the following command as your normal user to restore the loader and module files:
 
 ```sh
 typora-obsidian-callouts repair
 ```
 
-If the `plugin` directory was also removed, run `typora-obsidian-callouts install` again.
-Restart Typora after updating or repairing.
+3. Reopen Typora and check an existing callout or image embed.
+
+If the plugin still does not load, quit Typora again, fetch the latest installer, and reapply
+the plugin, styles, and settings:
+
+```sh
+npm install -g @ling0727-ai/typora-obsidian-callouts@latest
+typora-obsidian-callouts update
+```
+
+Then reopen Typora. Updating the npm package alone does not repair the files inside Typora.
+For installations made from a Release tarball, fetch its latest package instead, then run
+the same `update` command.
+
+If Typora moved to another directory, pass its current path:
+
+```sh
+typora-obsidian-callouts repair --typora-path "D:/Apps/Typora"
+```
+
+When running `update`, reuse any original `--theme-dir`, `--user-config-dir`, and
+`--dark-theme` options. Windows may request administrator authorization for application
+files; on Linux, only that step uses `sudo`. On macOS, restore the compatible WKWebView
+bridge first if the Typora update removed it.
+If the installer rejects the new application layout, retain the error message and report
+your Typora version in a [GitHub issue](https://github.com/Ling0727-ai/typora-obsidian-callouts/issues).
+
+### Uninstall
 
 To remove managed styles and restore module switches when settings are unchanged, then remove the CLI:
 
@@ -251,6 +284,7 @@ Shared framework files, module files, assets, and backups remain available for o
 | npm requests GitHub authentication or cannot find the package | If this scope previously used GitHub Packages, run `npm config delete @ling0727-ai:registry` and repeat the npm install command |
 | `typora-obsidian-callouts` is not found | Reopen your terminal and make sure npm's global executable directory is on `PATH` |
 | npm updated successfully, but Typora still uses the old plugin | Quit Typora, run `typora-obsidian-callouts update`, then reopen Typora |
+| The plugin stops working after a Typora update | Quit Typora and run `typora-obsidian-callouts repair`; see [recovery steps](#restore-the-plugin-after-a-typora-update) if it still fails |
 | The installer cannot find Typora | Pass the installation directory with `--typora-path`; see the examples above |
 | Obsidian is absent from the theme list | Keep your current theme. This project loads through user CSS and plugin modules |
 
